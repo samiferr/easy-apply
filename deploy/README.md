@@ -319,3 +319,24 @@ sudo journalctl -u gunicorn-easy-apply -n 50
 sudo systemctl list-timers easy-apply-housekeeping.timer
 sudo tail -n 50 /var/log/nginx/error.log
 ```
+
+## 5. Removing the deployment
+
+First stop the pipeline, from your own computer, or the next push to `main`
+reinstalls the app:
+
+```bash
+bash deploy/disable-pipeline.sh
+```
+
+Then, on the VPS, preview and remove:
+
+```bash
+sudo bash uninstall.sh --dry-run
+sudo bash uninstall.sh
+```
+
+`uninstall.sh` saves the database, uploads and `.env` under `/root` before
+deleting them (`--no-backup` skips that). It leaves shared software (nginx,
+Redis, PostgreSQL, certbot) and the deploy user in place. The header of each
+script lists its options.
